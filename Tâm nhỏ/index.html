@@ -118,9 +118,12 @@ body{font-family:'Figtree',-apple-system,sans-serif;background:var(--bg);color:v
 .ytpanel.show{transform:translateY(0);opacity:1;pointer-events:auto}
 .ytpanel .yt-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#202020}
 .ytpanel .yt-head .tt{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ytpanel .yt-head .cl{background:none;border:none;color:var(--text-sub);cursor:pointer;font-size:20px;line-height:1;padding:0 4px}
+.ytpanel .yt-head .btns{display:flex;gap:4px;flex-shrink:0}
+.ytpanel .yt-head .cl{background:none;border:none;color:var(--text-sub);cursor:pointer;font-size:20px;line-height:1;padding:0 6px}
 .ytpanel .yt-head .cl:hover{color:#fff}
 .ytpanel iframe{width:100%;aspect-ratio:16/9;display:block;border:0}
+.ytpanel.min #ytFrame{display:none}
+.ytpanel.min{width:300px}
 @media(max-width:900px){
 body{overflow:auto;height:auto}
 .app{display:flex;flex-direction:column;height:auto;padding:0;gap:0}
@@ -133,7 +136,8 @@ body{overflow:auto;height:auto}
 .player{position:fixed;bottom:0;left:0;right:0;z-index:100;padding:0 10px;height:72px}
 .center{display:none}.np{width:auto;flex:1}.right-ctl{width:auto}.vol{display:none}
 .footer{padding-bottom:100px}
-.ytpanel{right:0;left:0;bottom:80px;width:100%;max-width:100%;border-radius:12px 12px 0 0}
+.ytpanel{right:8px;left:8px;bottom:80px;width:auto;max-width:100%;border-radius:12px;box-shadow:0 -8px 40px rgba(0,0,0,.8)}
+.ytpanel.min{width:auto;left:auto;right:8px}
 }
 </style>
 </head>
@@ -213,7 +217,7 @@ body{overflow:auto;height:auto}
     </div>
   </div>
   <div class="ytpanel" id="ytpanel">
-    <div class="yt-head"><span class="tt" id="ytTitle">Now Playing</span><button class="cl" id="ytClose">&times;</button></div>
+    <div class="yt-head"><span class="tt" id="ytTitle">Now Playing</span><div class="btns"><button class="cl" id="ytMin" title="Thu gọn">_</button><button class="cl" id="ytClose" title="Đóng">&times;</button></div></div>
     <div id="ytFrame"></div>
   </div>
 </div>
@@ -256,7 +260,7 @@ function play(i){
   npImg.src=t.img;npTitle.textContent=t.title;npArtist.textContent=t.artist;
   ytTitle.textContent=t.title+' · '+t.artist;
   ytFrame.innerHTML='<iframe src="https://www.youtube.com/embed/'+t.yt+'?autoplay=1&rel=0" title="'+t.title+'" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
-  ytpanel.classList.add('show');
+  ytpanel.classList.add('show');ytpanel.classList.remove('min');
   document.querySelectorAll('.track').forEach(el=>el.classList.toggle('playing',+el.dataset.i===i));
 }
 function closeYt(){ytpanel.classList.remove('show');ytFrame.innerHTML='';document.querySelectorAll('.track').forEach(el=>el.classList.remove('playing'));}
@@ -265,6 +269,7 @@ document.getElementById('barPlay').onclick=()=>play(cur<0?0:cur);
 document.getElementById('nextBtn').onclick=()=>play((cur+1)%tracks.length);
 document.getElementById('prevBtn').onclick=()=>play((cur-1+tracks.length)%tracks.length);
 document.getElementById('ytClose').onclick=closeYt;
+document.getElementById('ytMin').onclick=()=>ytpanel.classList.toggle('min');
 document.querySelectorAll('.track').forEach(el=>el.onclick=()=>play(+el.dataset.i));
 document.querySelectorAll('.card').forEach(el=>el.onclick=()=>play(+el.dataset.i));
 document.getElementById('main').addEventListener('scroll',function(){document.getElementById('topbar').classList.toggle('scrolled',this.scrollTop>60);});
